@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Arcade Center V3 - Toʻliq Toʻplam</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .font-retro { font-family: 'Press Start 2P', cursive; }
+        .font-sans-hub { font-family: 'Plus Jakarta Sans', sans-serif; }
+        canvas { image-rendering: pixelated; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans-hub flex flex-col justify-between">
+
+    <!-- Global Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="backToHome()">
+            <span class="text-2xl">🕹️</span>
+            <h1 class="text-sm sm:text-base font-retro text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-500 tracking-wider">
+                ARCADE CENTER V3
+            </h1>
+        </div>
+        <button id="global-home-btn" onclick="backToHome()" class="hidden bg-rose-600/20 hover:bg-rose-600 border border-rose-500/50 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer text-rose-300 hover:text-white">
+            ❌ Oʻyinni yakunlash
+        </button>
+    </header>
+
+    <!-- Global Difficulty Selection Overlay -->
+    <div id="global-difficulty-screen" class="hidden fixed inset-0 bg-black/95 flex flex-col items-center justify-center text-center p-6 z-50">
+        <h3 id="difficulty-title" class="text-amber-400 text-[11px] sm:text-[13px] mb-8 tracking-widest font-retro leading-relaxed">QIYINCHILIK DARAJASINI TANLANG</h3>
+        <div class="flex flex-col gap-4 w-56">
+            <button onclick="selectDifficulty('easy')" class="bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 hover:border-emerald-500 text-emerald-400 font-bold py-3 rounded-xl text-[10px] cursor-pointer transition-all uppercase tracking-wider font-retro">EASY</button>
+            <button onclick="selectDifficulty('norm')" class="bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 hover:border-amber-500 text-amber-400 font-bold py-3 rounded-xl text-[10px] cursor-pointer transition-all uppercase tracking-wider font-retro">NORMAL</button>
+            <button onclick="selectDifficulty('expert')" class="bg-slate-900 hover:bg-slate-800 border-2 border-slate-800 hover:border-rose-500 text-rose-500 font-bold py-3 rounded-xl text-[10px] cursor-pointer transition-all uppercase tracking-wider font-retro">EXPERT</button>
+            <button onclick="hideDifficultyMenu()" class="mt-4 text-xs text-slate-500 hover:text-slate-300 font-semibold underline cursor-pointer">Orqaga qaytish</button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex items-center justify-center">
+
+        <!-- ==================== SCREEN 1: HOME MENU ==================== -->
+        <section id="home-screen" class="w-full py-6">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">Oʻyinlar Portali</h2>
+                <p class="text-sm text-slate-400">Oʻynashni xohlagan loyihangizni quyidagi roʻyxatdan tanlang</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div onclick="openDifficultyMenu('math')" class="bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-indigo-500/10 p-3 rounded-xl text-2xl">🧠</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-indigo-400">Math Marathon</h3><p class="text-xs text-slate-400">Tezkor matematik misollarni yechib, bilimingizni sinang.</p></div>
+                </div>
+                <div onclick="openDifficultyMenu('memory')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-amber-500/10 p-3 rounded-xl text-2xl">🔮</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-amber-400">Brain Match</h3><p class="text-xs text-slate-400">Yashirin emojilar orasidan ularning mos juftligini toping.</p></div>
+                </div>
+                <div onclick="openDifficultyMenu('word')" class="bg-slate-900 border border-slate-800 hover:border-fuchsia-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-fuchsia-500/10 p-3 rounded-xl text-2xl">🔤</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-fuchsia-400">Word Matcher</h3><p class="text-xs text-slate-400">Inglizcha-oʻzbekcha soʻzlarni birlashtirib, lugʻat boyiting.</p></div>
+                </div>
+                <div onclick="openDifficultyMenu('space')" class="bg-slate-900 border border-slate-800 hover:border-cyan-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-cyan-500/10 p-3 rounded-xl text-2xl">🚀</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-cyan-400">Space Invaders</h3><p class="text-xs text-slate-400">Koinot kemasida oʻzga sayyoraliklarga qarshi oson jang.</p></div>
+                </div>
+                <div onclick="openDifficultyMenu('snake')" class="bg-slate-900 border border-slate-800 hover:border-emerald-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-emerald-500/10 p-3 rounded-xl text-2xl">🐍</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-emerald-400">Retro Snake</h3><p class="text-xs text-slate-400">Klassik iloncha oʻyini. Olmalarni yeng va oʻsib boring.</p></div>
+                </div>
+                <div onclick="openDifficultyMenu('brick')" class="bg-slate-900 border border-slate-800 hover:border-rose-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-rose-500/10 p-3 rounded-xl text-2xl">🧱</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-rose-400">Brick Breaker</h3><p class="text-xs text-slate-400">Koptokni platformada qaytarib, rangli gʻishtlarni buzing.</p></div>
+                </div>
+                <!-- YANGI O'YIN 1: CLICK SPEED TESTER -->
+                <div onclick="openDifficultyMenu('click')" class="bg-slate-900 border border-slate-800 hover:border-teal-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-teal-500/10 p-3 rounded-xl text-2xl">⚡</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-teal-400">Click Speed Test</h3><p class="text-xs text-slate-400">Berilgan vaqt ichida tugmani maksimal tezlikda bosing.</p></div>
+                </div>
+                <!-- YANGI O'YIN 2: NUMBER GUESSER -->
+                <div onclick="openDifficultyMenu('guess')" class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 p-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 cursor-pointer group flex gap-4 items-start">
+                    <div class="bg-amber-500/10 p-3 rounded-xl text-2xl">🔢</div>
+                    <div><h3 class="text-base font-bold mb-1 group-hover:text-amber-400">Number Guesser</h3><p class="text-xs text-slate-400">Kompyuter oʻylagan yashirin sonni topishga urinib koʻring.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: MATH MARATHON ==================== -->
+        <section id="math-screen" class="hidden w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <div class="bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-700/50">
+                    <span class="text-xs text-slate-400 block uppercase">Ball</span>
+                    <span id="math-score" class="text-xl font-bold text-emerald-400">0</span>
+                </div>
+                <button onclick="backToHome()" class="bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">Chiqish ❌</button>
+                <div class="bg-slate-800/50 px-4 py-2 rounded-xl border border-slate-700/50 text-right">
+                    <span class="text-xs text-slate-400 block uppercase">Savol</span>
+                    <span id="math-count" class="text-xl font-bold text-indigo-400">1</span>
+                </div>
+            </div>
+            <div class="text-center py-8 my-4 bg-slate-950 rounded-xl border border-slate-800">
+                <div id="math-question" class="text-4xl font-bold text-white">...</div>
+            </div>
+            <div class="space-y-4">
+                <input type="number" id="math-input" placeholder="Javob..." class="w-full bg-slate-950 border-2 border-slate-800 rounded-xl px-4 py-3 text-center text-xl font-semibold text-white focus:outline-none focus:border-indigo-500">
+                <button onclick="checkMathAnswer()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl cursor-pointer">Tekshirish</button>
+            </div>
+            <div id="math-feedback" class="text-center mt-4 font-medium min-h-[24px]"></div>
+        </section>
+
+        <!-- ==================== SCREEN 3: BRAIN MATCH ==================== -->
+        <section id="memory-screen" class="hidden w-full max-w-md">
+            <div class="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4 shadow-md">
+                <div><span class="text-xs text-slate-500 uppercase block font-semibold">Urinishlar</span><span id="mem-flips" class="text-xl font-bold text-amber-400">0</span></div>
+                <div class="flex gap-2">
+                    <button onclick="openDifficultyMenu('memory')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Yangilash</button>
+                    <button onclick="backToHome()" class="bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Chiqish ❌</button>
+                </div>
+            </div>
+            <div id="memory-board" class="grid grid-cols-4 gap-3 bg-slate-900/60 border border-slate-800 p-4 rounded-2xl min-h-[350px]"></div>
+            <div id="mem-win-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl text-center max-w-sm w-full"><span class="text-5xl block mb-2">🎉</span><h3 class="text-xl font-bold text-emerald-400 mb-4">Gʻalaba!</h3><button onclick="openDifficultyMenu('memory')" class="w-full bg-emerald-500 text-slate-950 font-bold py-3 rounded-xl">Yana oʻynash</button></div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: WORD MATCHER ==================== -->
+        <section id="word-screen" class="hidden w-full max-w-xl">
+            <div class="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-xl p-4 mb-4 shadow-lg">
+                <div><span class="text-xs text-slate-500 uppercase block font-semibold">Topildi</span><span id="word-score" class="text-xl font-bold text-fuchsia-400">0 / 0</span></div>
+                <div class="flex gap-2">
+                    <button onclick="openDifficultyMenu('word')" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Yangilash</button>
+                    <button onclick="backToHome()" class="bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Chiqish ❌</button>
+                </div>
+            </div>
+            <div id="word-board" class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-900/60 border border-slate-800 p-4 rounded-2xl min-h-[250px]"></div>
+            <div id="word-win-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl text-center max-w-sm w-full"><span class="text-5xl block mb-2">🎓</span><h3 class="text-xl font-bold text-emerald-400 mb-4">Ajoyib!</h3><button onclick="openDifficultyMenu('word')" class="w-full bg-emerald-500 text-slate-950 font-bold py-3 rounded-xl">Yana oʻynash</button></div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 5: SPACE INVADERS ==================== -->
+        <section id="space-screen" class="hidden w-full max-w-4xl flex flex-col md:flex-row bg-slate-900 border-4 border-indigo-950 p-4 rounded-xl gap-4 font-retro text-[10px]">
+            <div class="flex flex-row md:flex-col justify-between md:justify-start gap-6 bg-slate-950 p-4 rounded-lg border border-slate-800 md:w-48">
+                <div class="space-y-4">
+                    <div><p class="text-indigo-400 mb-1">SCORE</p><p id="space-ui-score" class="text-cyan-400 text-sm">0000</p></div>
+                    <div><p class="text-indigo-400 mb-1">LEVEL</p><p id="space-ui-level" class="text-amber-400 text-sm">1</p></div>
+                </div>
+                <div class="flex flex-col gap-2 mt-4">
+                    <button onclick="backToHome()" class="bg-rose-900 text-white font-bold p-2 rounded cursor-pointer text-center text-[8px] tracking-wider uppercase">Chiqish ❌</button>
+                </div>
+                <div class="hidden md:block text-slate-600 text-[6px] leading-relaxed mt-auto"><p class="text-fuchsia-500">Tugmalar:</p><p>← → / A D</p><p>Space: Otish</p></div>
+            </div>
+            <div class="relative bg-black border border-slate-950 rounded flex-1 flex items-center justify-center overflow-hidden">
+                <canvas id="spaceCanvas" width="500" height="420" class="w-full aspect-[50/42] max-w-[500px] bg-neutral-950"></canvas>
+                <div id="space-status-screen" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center text-center">
+                    <h2 id="space-status-title" class="text-rose-600 text-sm mb-4">GAME OVER</h2>
+                    <button onclick="openDifficultyMenu('space')" class="bg-cyan-500 text-black font-bold px-4 py-2 rounded text-[9px] cursor-pointer">PLAY AGAIN</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 6: RETRO SNAKE ==================== -->
+        <section id="snake-screen" class="hidden w-full max-w-4xl flex flex-col md:flex-row bg-slate-900 border-4 border-emerald-950 p-4 rounded-xl gap-4 font-retro text-[10px]">
+            <div class="flex flex-row md:flex-col justify-between md:justify-start gap-6 bg-slate-950 p-4 rounded-lg border border-slate-800 md:w-48">
+                <div>
+                    <p class="text-emerald-400 mb-1">SCORE</p>
+                    <p id="snake-ui-score" class="text-white text-sm">0</p>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="backToHome()" class="bg-rose-900 text-white font-bold p-2 rounded cursor-pointer text-center text-[8px] tracking-wider uppercase">Chiqish ❌</button>
+                </div>
+                <div class="hidden md:block text-slate-600 text-[6px] mt-auto"><p class="text-amber-500">Tugmalar:</p><p>WASD / Arrows</p></div>
+            </div>
+            <div class="relative bg-black border border-slate-950 rounded flex-1 flex items-center justify-center overflow-hidden">
+                <canvas id="snakeCanvas" width="400" height="400" class="w-full aspect-square max-w-[400px] bg-neutral-950"></canvas>
+                <div id="snake-status-screen" class="hidden absolute inset-0 w-full h-full bg-black/90 flex flex-col items-center justify-center text-center p-6 z-10">
+                    <h2 class="text-rose-600 text-sm mb-6 font-retro">GAME OVER</h2>
+                    <button onclick="openDifficultyMenu('snake')" class="bg-emerald-500 hover:bg-emerald-400 text-black font-bold px-6 py-3 rounded-xl text-[10px] cursor-pointer font-retro tracking-wider transition-all">PLAY AGAIN</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 7: BRICK BREAKER ==================== -->
+        <section id="brick-screen" class="hidden w-full max-w-4xl flex flex-col md:flex-row bg-slate-900 border-4 border-rose-950 p-4 rounded-xl gap-4 font-retro text-[10px]">
+            <div class="flex flex-row md:flex-col justify-between md:justify-start gap-6 bg-slate-950 p-4 rounded-lg border border-slate-800 md:w-48">
+                <div><p class="text-rose-400 mb-1">SCORE</p><p id="brick-ui-score" class="text-white text-sm">0</p></div>
+                <div class="flex flex-col gap-2">
+                    <button onclick="backToHome()" class="bg-rose-900 text-white font-bold p-2 rounded cursor-pointer text-center text-[8px] tracking-wider uppercase">Chiqish ❌</button>
+                </div>
+                <div class="hidden md:block text-slate-600 text-[6px] mt-auto"><p class="text-cyan-500">Tugmalar:</p><p>← → / A D</p></div>
+            </div>
+            <div class="relative bg-black border border-slate-950 rounded flex-1 flex items-center justify-center overflow-hidden">
+                <canvas id="brickCanvas" width="600" height="460" class="w-full aspect-[60/46] max-w-[600px] bg-neutral-950"></canvas>
+                <div id="brick-status-screen" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center text-center">
+                    <h2 id="brick-status-title" class="text-rose-600 text-sm mb-4">GAME OVER</h2>
+                    <button onclick="openDifficultyMenu('brick')" class="bg-rose-500 text-black font-bold px-4 py-2 rounded text-[9px] cursor-pointer">PLAY AGAIN</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 8: CLICK SPEED TESTER ==================== -->
+        <section id="click-screen" class="hidden w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <div><span class="text-xs text-slate-500 uppercase block font-semibold">Vaqt</span><span id="click-timer" class="text-xl font-bold text-teal-400">10s</span></div>
+                <button onclick="backToHome()" class="bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">Chiqish ❌</button>
+                <div><span class="text-xs text-slate-500 uppercase block font-semibold">Kliklar</span><span id="click-score" class="text-xl font-bold text-amber-400">0</span></div>
+            </div>
+            <button id="click-target-btn" onclick="registerClick()" class="w-full h-40 bg-gradient-to-br from-teal-600 to-cyan-700 hover:from-teal-500 hover:to-cyan-600 border border-teal-400/30 rounded-2xl text-white font-bold text-lg cursor-pointer transition-all active:scale-98 flex items-center justify-center select-none shadow-lg">
+                BOSHLASH UCHUN BOSING!
+            </button>
+            <p class="text-center text-xs text-slate-500 mt-4">Tanlangan rejimga qarab vaqt oʻzgaradi.</p>
+        </section>
+
+        <!-- ==================== SCREEN 9: NUMBER GUESSER ==================== -->
+        <section id="guess-screen" class="hidden w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <div><span class="text-xs text-slate-500 uppercase block font-semibold">Urinishlar</span><span id="guess-rem" class="text-xl font-bold text-amber-400">5</span></div>
+                <button onclick="backToHome()" class="bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer">Chiqish ❌</button>
+            </div>
+            <p id="guess-hint-range" class="text-center text-sm text-slate-300 font-semibold mb-4 text-indigo-400">1 dan 10 gacha son oʻylandi</p>
+            <div class="space-y-4">
+                <input type="number" id="guess-input" placeholder="Soningiz..." class="w-full bg-slate-950 border-2 border-slate-800 rounded-xl px-4 py-3 text-center text-xl font-semibold text-white focus:outline-none focus:border-amber-500">
+                <button onclick="checkGuess()" id="guess-action-btn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl cursor-pointer transition-all">Taxmin qilish</button>
+            </div>
+            <div id="guess-feedback" class="text-center mt-4 font-medium min-h-[24px]"></div>
+        </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        <p>Arcade Center Matrix V3 &copy; 2026 | Dasturchi Zoirbek Soiqjonov</p>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT GAME LOGIC ==================== -->
+    <script>
+        let activeLoopId = null;
+        let globalKeys = {};
+        let currentGameType = ''; 
+        let currentDifficulty = 'norm'; 
+
+        window.addEventListener('keydown', e => globalKeys[e.key.toLowerCase()] = true);
+        window.addEventListener('keyup', e => globalKeys[e.key.toLowerCase()] = false);
+
+        function showScreen(screenId) {
+            ['home-screen', 'math-screen', 'memory-screen', 'word-screen', 'space-screen', 'snake-screen', 'brick-screen', 'click-screen', 'guess-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if (activeLoopId) { cancelAnimationFrame(activeLoopId); activeLoopId = null; }
+            
+            const homeBtn = document.getElementById('global-home-btn');
+            if (screenId === 'home-screen') homeBtn.classList.add('hidden'); else homeBtn.classList.remove('hidden');
+        }
+
+        function backToHome() {
+            // Hamma taymer va interval/loop'larni tozalash
+            if (activeLoopId) { cancelAnimationFrame(activeLoopId); activeLoopId = null; }
+            if (clickInterval) { clearInterval(clickInterval); clickInterval = null; }
+            showScreen('home-screen');
+        }
+
+        function openDifficultyMenu(gameType) {
+            currentGameType = gameType;
+            document.getElementById('global-difficulty-screen').classList.remove('hidden');
+            const titles = { math: "MATH MARATHON", memory: "BRAIN MATCH", word: "WORD MATCHER", space: "SPACE INVADERS", snake: "RETRO SNAKE", brick: "BRICK BREAKER", click: "CLICK SPEED TEST", guess: "NUMBER GUESSER" };
+            document.getElementById('difficulty-title').innerHTML = `${titles[gameType]}<br class='sm:hidden'> / SELECT DIFFICULTY`;
+        }
+
+        function hideDifficultyMenu() {
+            document.getElementById('global-difficulty-screen').classList.add('hidden');
+        }
+
+        function selectDifficulty(level) {
+            currentDifficulty = level;
+            document.getElementById('global-difficulty-screen').classList.add('hidden');
+            
+            if (currentGameType === 'math') startMathGame();
+            else if (currentGameType === 'memory') startMemoryGame();
+            else if (currentGameType === 'word') startWordGame();
+            else if (currentGameType === 'space') startSpaceGame();
+            else if (currentGameType === 'snake') startSnakeGame();
+            else if (currentGameType === 'brick') startBrickGame();
+            else if (currentGameType === 'click') startClickGame();
+            else if (currentGameType === 'guess') startGuessGame();
+        }
+
+        // ==================== GAME 1: MATH LOGIC ====================
+        let mathScore = 0, mathCount = 1, mathCorrect = 0;
+        function startMathGame() { showScreen('math-screen'); mathScore = 0; mathCount = 1; document.getElementById('math-score').innerText = mathScore; document.getElementById('math-count').innerText = mathCount; genMathQuest(); }
+        function genMathQuest() {
+            let maxNum = 15; let ops = ['+', '-'];
+            if (currentDifficulty === 'norm') { maxNum = 35; ops.push('*'); }
+            else if (currentDifficulty === 'expert') { maxNum = 70; ops = ['+', '-', '*']; }
+            const n1 = Math.floor(Math.random() * maxNum) + 1, n2 = Math.floor(Math.random() * (maxNum / 2)) + 1, op = ops[Math.floor(Math.random() * ops.length)];
+            if (op==='+') mathCorrect = n1 + n2; else if (op==='-') mathCorrect = n1 - n2; else mathCorrect = n1 * n2;
+            document.getElementById('math-question').innerText = `${n1} ${op} ${n2}`;
+            document.getElementById('math-input').value = ''; document.getElementById('math-feedback').innerText = '';
+        }
+        function checkMathAnswer() {
+            const inp = parseInt(document.getElementById('math-input').value), fb = document.getElementById('math-feedback'); if (isNaN(inp)) return;
+            if (inp === mathCorrect) { mathScore += 10; fb.className = "text-center mt-4 font-medium text-emerald-400"; fb.innerText = "Toʻgʻri! 🎉"; }
+            else { fb.className = "text-center mt-4 font-medium text-rose-400"; fb.innerText = `Xato! Javob: ${mathCorrect} 😢`; }
+            mathCount++; document.getElementById('math-score').innerText = mathScore; document.getElementById('math-count').innerText = mathCount; setTimeout(genMathQuest, 1200);
+        }
+        document.getElementById('math-input').addEventListener('keypress', e => { if(e.key==='Enter') checkMathAnswer(); });
+
+        // ==================== GAME 2: BRAIN MATCH LOGIC ====================
+        const allEmojis = ['💻', '🚀', '🍕', '🎮', '⚽', '🎨', '🎸', '🧠', '🐱', '🍩', '👑', '🚗'];
+        let memCards = [], flippedCards = [], matchedCount = 0, memFlips = 0, lockMemBoard = false;
+        function startMemoryGame() { showScreen('memory-screen'); resetMemoryGame(); }
+        function resetMemoryGame() {
+            flippedCards = []; matchedCount = 0; memFlips = 0; lockMemBoard = false; document.getElementById('mem-flips').innerText = memFlips; document.getElementById('mem-win-modal').classList.add('hidden');
+            const board = document.getElementById('memory-board'); board.innerHTML = '';
+            let pairCount = 6; if (currentDifficulty === 'easy') pairCount = 4; else if (currentDifficulty === 'expert') pairCount = 8;
+            let selectedEmojis = allEmojis.slice(0, pairCount); memCards = [...selectedEmojis, ...selectedEmojis].sort(() => Math.random() - 0.5);
+            memCards.forEach((emoji) => {
+                const card = document.createElement('div'); card.className = "h-20 bg-slate-800 border border-slate-700/60 rounded-xl flex items-center justify-center text-3xl cursor-pointer transition-all select-none hover:border-amber-500/50";
+                card.innerText = '❓'; card.dataset.emoji = emoji; card.addEventListener('click', flipMemCard); board.appendChild(card);
+            });
+        }
+        function flipMemCard() {
+            if (lockMemBoard || this === flippedCards[0] || this.classList.contains('bg-emerald-500/20')) return;
+            this.innerText = this.dataset.emoji; this.classList.add('bg-amber-500/10', 'border-amber-500', 'text-amber-400'); flippedCards.push(this);
+            if (flippedCards.length === 2) {
+                memFlips++; document.getElementById('mem-flips').innerText = memFlips;
+                if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+                    flippedCards.forEach(c => c.className = "h-20 bg-emerald-500/20 border border-emerald-500 text-emerald-400 rounded-xl flex items-center justify-center text-3xl select-none");
+                    matchedCount += 2; flippedCards = []; if (matchedCount === memCards.length) document.getElementById('mem-win-modal').classList.remove('hidden');
+                } else {
+                    lockMemBoard = true; flippedCards.forEach(c => c.className = "h-20 bg-rose-500/10 border border-rose-500 text-rose-400 rounded-xl flex items-center justify-center text-3xl select-none animate-shake");
+                    setTimeout(() => {
+                        flippedCards.forEach(c => c.className = "h-20 bg-slate-800 border border-slate-700/60 rounded-xl flex items-center justify-center text-3xl cursor-pointer select-none hover:border-amber-500/50");
+                        flippedCards[0].innerText = '❓'; flippedCards[1].innerText = '❓'; flippedCards = []; lockMemBoard = false;
+                    }, 800);
+                }
+            }
+        }
+
+        // ==================== GAME 3: WORD MATCHER LOGIC ====================
+        const fullVocab = [
+            { id: 1, en: "Apple", uz: "Olma", level: 'easy' }, { id: 2, en: "Book", uz: "Kitob", level: 'easy' }, { id: 3, en: "Water", uz: "Suv", level: 'easy' }, { id: 4, en: "Sun", uz: "Quyosh", level: 'easy' },
+            { id: 5, en: "Excellent", uz: "Ajoyib", level: 'norm' }, { id: 6, en: "Teacher", uz: "Oʻqituvchi", level: 'norm' }, { id: 7, en: "Success", uz: "Muvaffaqiyat", level: 'norm' }, { id: 8, en: "Knowledge", uz: "Bilim", level: 'norm' },
+            { id: 9, en: "Development", uz: "Rivojlanish", level: 'expert' }, { id: 10, en: "Education", uz: "Ta'lim", level: 'expert' }, { id: 11, en: "Environment", uz: "Atrof-muhit", level: 'expert' }, { id: 12, en: "Government", uz: "Hukumat", level: 'expert' }
+        ];
+        let selWordCards = [], wordPairs = 0, waitWord = false, activeVocab = [];
+        function startWordGame() { showScreen('word-screen'); initWordGame(); }
+        function initWordGame() {
+            selWordCards = []; wordPairs = 0; waitWord = false; activeVocab = fullVocab.filter(v => v.level === currentDifficulty);
+            document.getElementById('word-score').innerText = `0 / ${activeVocab.length}`; document.getElementById('word-win-modal').classList.add('hidden');
+            const board = document.getElementById('word-board'); board.innerHTML = ''; let flat = [];
+            activeVocab.forEach(v => { flat.push({ id: v.id, text: v.en, lang: 'en' }); flat.push({ id: v.id, text: v.uz, lang: 'uz' }); });
+            flat.sort(() => Math.random() - 0.5);
+            flat.forEach(w => {
+                const card = document.createElement('div'); card.className = "h-16 bg-slate-800 border border-slate-700/60 rounded-xl flex items-center justify-center text-center font-semibold text-xs sm:text-sm cursor-pointer select-none transition-all hover:border-fuchsia-500/50 p-1";
+                card.innerText = w.text; card.dataset.id = w.id; card.dataset.lang = w.lang; card.addEventListener('click', clickWordCard); board.appendChild(card);
+            });
+        }
+        function clickWordCard() {
+            if (waitWord || this.classList.contains('bg-emerald-500/20') || selWordCards.includes(this)) return;
+            this.className = "h-16 bg-fuchsia-500/20 border border-fuchsia-500 text-fuchsia-400 rounded-xl flex items-center justify-center text-center font-semibold text-xs sm:text-sm select-none p-1";
+            selWordCards.push(this);
+            if (selWordCards.length === 2) {
+                waitWord = true; const [c1, c2] = selWordCards;
+                if (c1.dataset.id === c2.dataset.id && c1.dataset.lang !== c2.dataset.lang) {
+                    selWordCards.forEach(c => c.className = "h-16 bg-emerald-500/20 border border-emerald-500 text-emerald-400 rounded-xl flex items-center justify-center text-center font-semibold text-xs sm:text-sm select-none p-1");
+                    wordPairs++; document.getElementById('word-score').innerText = `${wordPairs} / ${activeVocab.length}`; selWordCards = []; waitWord = false;
+                    if (wordPairs === activeVocab.length) document.getElementById('word-win-modal').classList.remove('hidden');
+                } else {
+                    selWordCards.forEach(c => c.className = "h-16 bg-rose-500/20 border border-rose-500 text-rose-400 rounded-xl flex items-center justify-center text-center font-semibold text-xs sm:text-sm select-none p-1 animate-shake");
+                    setTimeout(() => {
+                        selWordCards.forEach(c => c.className = "h-16 bg-slate-800 border border-slate-700/60 rounded-xl flex items-center justify-center text-center font-semibold text-xs sm:text-sm cursor-pointer hover:border-fuchsia-500/50 p-1");
+                        selWordCards = []; waitWord = false;
+                    }, 800);
+                }
+            }
+        }
+
+        // ==================== GAME 4: SPACE INVADERS ====================
+        const sCanvas = document.getElementById('spaceCanvas'), sCtx = sCanvas.getContext('2d');
+        let sPlayer = { x: 225, y: 380, w: 40, h: 16, speed: 7 }, sBullets = [], sEnemyBullets = [], sEnemies = [];
+        let sScore = 0, sLevel = 1, sGameOver = false, sEnemyDir = 1, sEnemySpeed = 0.8, fireChance = 0.003;
+        window.addEventListener('keydown', e => {
+            if (e.key === ' ' && !document.getElementById('space-screen').classList.contains('hidden') && !sGameOver) {
+                if (sBullets.length < 5) sBullets.push({ x: sPlayer.x + sPlayer.w/2 - 2, y: sPlayer.y, w: 4, h: 10, speed: 8 });
+            }
+        });
+        function startSpaceGame() { showScreen('space-screen'); resetSpaceGame(); }
+        function resetSpaceGame() {
+            sPlayer.x = 225; sBullets = []; sEnemyBullets = []; sScore = 0; sLevel = 1; sEnemyDir = 1; sGameOver = false;
+            if (currentDifficulty === 'easy') { sEnemySpeed = 0.5; fireChance = 0.002; }
+            else if (currentDifficulty === 'norm') { sEnemySpeed = 0.9; fireChance = 0.005; }
+            else { sEnemySpeed = 1.6; fireChance = 0.012; }
+            document.getElementById('space-ui-score').innerText = "0000"; document.getElementById('space-ui-level').innerText = "1"; document.getElementById('space-status-screen').classList.add('hidden');
+            createSpaceEnemies(); spaceLoop();
+        }
+        function createSpaceEnemies() {
+            sEnemies = []; let rows = currentDifficulty === 'easy' ? 2 : currentDifficulty === 'norm' ? 3 : 4;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < 6; c++) { sEnemies.push({ x: 50 + c * 60, y: 40 + r * 35, w: 30, h: 20, alive: true, color: r===0?'#f43f5e':r===1?'#eab308':'#a855f7' }); }
+            }
+        }
+        function spaceLoop() {
+            if (sGameOver || document.getElementById('space-screen').classList.contains('hidden')) return;
+            if ((globalKeys['a'] || globalKeys['arrowleft']) && sPlayer.x > 0) sPlayer.x -= sPlayer.speed;
+            if ((globalKeys['d'] || globalKeys['arrowright']) && sPlayer.x < sCanvas.width - sPlayer.w) sPlayer.x += sPlayer.speed;
+            sBullets.forEach((b, i) => { b.y -= b.speed; if(b.y<0) sBullets.splice(i,1); });
+            sEnemyBullets.forEach((eb, i) => {
+                eb.y += eb.speed;
+                if (eb.x > sPlayer.x && eb.x < sPlayer.x + sPlayer.w && eb.y > sPlayer.y && eb.y < sPlayer.y + sPlayer.h) { sGameOver = true; document.getElementById('space-status-screen').classList.remove('hidden'); }
+                if (eb.y > sCanvas.height) sEnemyBullets.splice(i,1);
+            });
+            let edge = false;
+            sEnemies.forEach(e => {
+                if (!e.alive) return; e.x += sEnemySpeed * sEnemyDir;
+                if (e.x + e.w > sCanvas.width || e.x < 0) edge = true;
+                if (e.y + e.h >= sPlayer.y) { sGameOver = true; document.getElementById('space-status-screen').classList.remove('hidden'); }
+            });
+            if (edge) { sEnemyDir *= -1; sEnemies.forEach(e => e.y += 12); }
+            if (Math.random() < fireChance && sEnemies.length > 0) {
+                let live = sEnemies.filter(e => e.alive);
+                if (live.length > 0) { let s = live[Math.floor(Math.random() * live.length)]; sEnemyBullets.push({ x: s.x + s.w/2, y: s.y + s.h, w: 3, h: 10, speed: 2.5 }); }
+            }
+            for(let bI=sBullets.length-1; bI>=0; bI--) {
+                let b = sBullets[bI];
+                for(let eI=0; eI<sEnemies.length; eI++) {
+                    let e = sEnemies[eI];
+                    if (e.alive && b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) { e.alive = false; sBullets.splice(bI, 1); sScore += 20; document.getElementById('space-ui-score').innerText = String(sScore).padStart(4, '0'); break; }
+                }
+            }
+            if (sEnemies.every(e => !e.alive)) { sLevel++; document.getElementById('space-ui-level').innerText = sLevel; sEnemySpeed += 0.2; sBullets=[]; sEnemyBullets=[]; createSpaceEnemies(); }
+            sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+            sCtx.fillStyle = '#10b981'; sCtx.fillRect(sPlayer.x, sPlayer.y, sPlayer.w, sPlayer.h);
+            sEnemies.forEach(e => { if(!e.alive) return; sCtx.fillStyle = e.color; sCtx.fillRect(e.x, e.y, e.w, e.h); });
+            sCtx.fillStyle = '#22d3ee'; sBullets.forEach(b => sCtx.fillRect(b.x, b.y, b.w, b.h));
+            sCtx.fillStyle = '#f43f5e'; sEnemyBullets.forEach(eb => sCtx.fillRect(eb.x, eb.y, eb.w, eb.h));
+            activeLoopId = requestAnimationFrame(spaceLoop);
+        }
+
+        // ==================== GAME 5: RETRO SNAKE ====================
+        const snCanvas = document.getElementById('snakeCanvas'), snCtx = snCanvas.getContext('2d');
+        let snake = [], food = {}, snScore = 0, snDir = 'RIGHT', snNextDir = 'RIGHT', snGrid = 20, snLastTime = 0, snSpeed = 110;
+        function startSnakeGame() { showScreen('snake-screen'); resetSnakeGame(); }
+        function resetSnakeGame() {
+            snake = [{x: 160, y: 200}, {x: 140, y: 200}, {x: 120, y: 200}]; snScore = 0; snDir = 'RIGHT'; snNextDir = 'RIGHT';
+            if (currentDifficulty === 'easy') snSpeed = 150; else if (currentDifficulty === 'norm') snSpeed = 100; else snSpeed = 55;
+            document.getElementById('snake-ui-score').innerText = snScore; document.getElementById('snake-status-screen').classList.add('hidden');
+            genSnakeFood(); snLastTime = 0; snakeLoop(0);
+        }
+        function genSnakeFood() {
+            food.x = Math.floor(Math.random() * (snCanvas.width / snGrid)) * snGrid;
+            food.y = Math.floor(Math.random() * (snCanvas.height / snGrid)) * snGrid;
+            if (snake.some(s => s.x === food.x && s.y === food.y)) { genSnakeFood(); }
+        }
+        function snakeLoop(timestamp) {
+            if (document.getElementById('snake-screen').classList.contains('hidden')) return;
+            activeLoopId = requestAnimationFrame(snakeLoop);
+            if (!snLastTime) snLastTime = timestamp; if (timestamp - snLastTime < snSpeed) return; snLastTime = timestamp;
+            if ((globalKeys['a'] || globalKeys['arrowleft']) && snDir !== 'RIGHT') snNextDir = 'LEFT';
+            if ((globalKeys['d'] || globalKeys['arrowright']) && snDir !== 'LEFT') snNextDir = 'RIGHT';
+            if ((globalKeys['w'] || globalKeys['arrowup']) && snDir !== 'DOWN') snNextDir = 'UP';
+            if ((globalKeys['s'] || globalKeys['arrowdown']) && snDir !== 'UP') snNextDir = 'DOWN';
+            snDir = snNextDir;
+            let head = {x: snake[0].x, y: snake[0].y};
+            if (snDir === 'LEFT') head.x -= snGrid; if (snDir === 'RIGHT') head.x += snGrid;
+            if (snDir === 'UP') head.y -= snGrid; if (snDir === 'DOWN') head.y += snGrid;
+            if (head.x < 0 || head.x >= snCanvas.width || head.y < 0 || head.y >= snCanvas.height || snake.some(s => s.x === head.x && s.y === head.y)) {
+                document.getElementById('snake-status-screen').classList.remove('hidden'); return;
+            }
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) { snScore += 10; document.getElementById('snake-ui-score').innerText = snScore; genSnakeFood(); } else { snake.pop(); }
+            snCtx.clearRect(0, 0, snCanvas.width, snCanvas.height);
+            snCtx.fillStyle = '#f43f5e'; snCtx.fillRect(food.x+2, food.y+2, snGrid-4, snGrid-4);
+            snake.forEach((s, i) => { snCtx.fillStyle = i === 0 ? '#34d399' : '#10b981'; snCtx.fillRect(s.x+1, s.y+1, snGrid-2, snGrid-2); });
+        }
+
+        // ==================== GAME 6: BRICK BREAKER ====================
+        const bCanvas = document.getElementById('brickCanvas'), bCtx = bCanvas.getContext('2d');
+        let paddle = { x: 250, y: 430, w: 90, h: 12, speed: 7 }, ball = { x: 300, y: 300, r: 6, dx: 2, dy: -2.5 };
+        let bricks = [], bScore = 0, bGameOver = false;
+        let bRows = 5, bCols = 9, bW = 54, bH = 16, bPadding = 8, bTopOffset = 45, bLeftOffset = 25;
+        function startBrickGame() { showScreen('brick-screen'); resetBrickGame(); }
+        function resetBrickGame() {
+            bScore = 0; bGameOver = false; paddle.x = (bCanvas.width - paddle.w) / 2; ball.x = bCanvas.width / 2; ball.y = 320;
+            if (currentDifficulty === 'easy') { ball.dx = 1.6; ball.dy = -2; paddle.w = 110; }
+            else if (currentDifficulty === 'norm') { ball.dx = 2.4; ball.dy = -3; paddle.w = 90; }
+            else { ball.dx = 3.6; ball.dy = -4.5; paddle.w = 65; }
+            document.getElementById('brick-ui-score').innerText = bScore; document.getElementById('brick-status-screen').classList.add('hidden');
+            bricks = [];
+            for(let c=0; c<bCols; c++) {
+                bricks[c] = []; for(let r=0; r<bRows; r++) { bricks[c][r] = { x: 0, y: 0, status: 1, color: r===0?'#f43f5e':r===1?'#f97316':'#eab308' }; }
+            }
+            brickLoop();
+        }
+        function brickLoop() {
+            if (bGameOver || document.getElementById('brick-screen').classList.contains('hidden')) return;
+            activeLoopId = requestAnimationFrame(brickLoop);
+            if ((globalKeys['a'] || globalKeys['arrowleft']) && paddle.x > 0) paddle.x -= paddle.speed;
+            if ((globalKeys['d'] || globalKeys['arrowright']) && paddle.x < bCanvas.width - paddle.w) paddle.x += paddle.speed;
+            ball.x += ball.dx; ball.y += ball.dy;
+            if (ball.x + ball.dx > bCanvas.width - ball.r || ball.x + ball.dx < ball.r) ball.dx = -ball.dx;
+            if (ball.y + ball.dy < ball.r) ball.dy = -ball.dy;
+            else if (ball.y + ball.dy > bCanvas.height - ball.r) {
+                if (ball.x > paddle.x && ball.x < paddle.x + paddle.w) { ball.dy = -ball.dy; }
+                else { bGameOver = true; document.getElementById('brick-status-screen').classList.remove('hidden'); }
+            }
+            for(let c=0; c<bCols; c++) {
+                for(let r=0; r<bRows; r++) {
+                    let b = bricks[c][r];
+                    if(b.status === 1) {
+                        if(ball.x > b.x && ball.x < b.x+bW && ball.y > b.y && ball.y < b.y+bH) {
+                            ball.dy = -ball.dy; b.status = 0; bScore += 10; document.getElementById('brick-ui-score').innerText = bScore;
+                        }
+                    }
+                }
+            }
+            bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+            bCtx.fillStyle = '#38bdf8'; bCtx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+            bCtx.beginPath(); bCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); bCtx.fillStyle = '#ffffff'; bCtx.fill(); bCtx.closePath();
+            for(let c=0; c<bCols; c++) {
+                for(let r=0; r<bRows; r++) {
+                    if(bricks[c][r].status === 1) {
+                        let bX = (c*(bW+bPadding))+bLeftOffset, bY = (r*(bH+bPadding))+bTopOffset;
+                        bricks[c][r].x = bX; bricks[c][r].y = bY; bCtx.fillStyle = bricks[c][r].color; bCtx.fillRect(bX, bY, bW, bH);
+                    }
+                }
+            }
+        }
+
+        // ==================== YANGI O'YIN 1: CLICK SPEED TEST ====================
+        let clickCount = 0, clickTimeLeft = 10, clickInterval = null, clickGameActive = false;
+        function startClickGame() {
+            showScreen('click-screen'); clickCount = 0; clickGameActive = false;
+            if (currentDifficulty === 'easy') clickTimeLeft = 15;
+            else if (currentDifficulty === 'norm') clickTimeLeft = 10;
+            else clickTimeLeft = 5; // expert rejimda vaqt juda kam!
+            document.getElementById('click-score').innerText = clickCount;
+            document.getElementById('click-timer').innerText = clickTimeLeft + "s";
+            document.getElementById('click-target-btn').innerText = "BOSHLASH UCHUN BOSING!";
+            if (clickInterval) clearInterval(clickInterval);
+        }
+        function registerClick() {
+            if (clickTimeLeft <= 0) return;
+            if (!clickGameActive) {
+                clickGameActive = true;
+                clickInterval = setInterval(() => {
+                    clickTimeLeft--;
+                    document.getElementById('click-timer').innerText = clickTimeLeft + "s";
+                    if (clickTimeLeft <= 0) {
+                        clearInterval(clickInterval);
+                        document.getElementById('click-target-btn').innerText = "VAQT TUGADI!";
+                        alert(`O'yin tugadi! Jami kliklaringiz soni: ${clickCount}`);
+                    }
+                }, 1000);
+            }
+            clickCount++;
+            document.getElementById('click-score').innerText = clickCount;
+            document.getElementById('click-target-btn').innerText = `KLIK: ${clickCount}`;
+        }
+
+        // ==================== YANGI O'YIN 2: NUMBER GUESSER ====================
+        let guessSecretNumber = 0, guessAttemptsLeft = 5, guessMaxRange = 10;
+        function startGuessGame() {
+            showScreen('guess-screen');
+            document.getElementById('guess-input').value = '';
+            document.getElementById('guess-feedback').innerText = '';
+            document.getElementById('guess-action-btn').disabled = false;
+            document.getElementById('guess-action-btn').innerText = "Taxmin qilish";
+
+            if (currentDifficulty === 'easy') { guessMaxRange = 10; guessAttemptsLeft = 5; }
+            else if (currentDifficulty === 'norm') { guessMaxRange = 30; guessAttemptsLeft = 5; }
+            else { guessMaxRange = 100; guessAttemptsLeft = 6; }
+
+            guessSecretNumber = Math.floor(Math.random() * guessMaxRange) + 1;
+            document.getElementById('guess-rem').innerText = guessAttemptsLeft;
+            document.getElementById('guess-hint-range').innerText = `1 dan ${guessMaxRange} gacha son oʻylandi`;
+        }
+        function checkGuess() {
+            const inputVal = parseInt(document.getElementById('guess-input').value);
+            const fb = document.getElementById('guess-feedback');
+            if (isNaN(inputVal)) return;
+
+            guessAttemptsLeft--;
+            document.getElementById('guess-rem').innerText = guessAttemptsLeft;
+
+            if (inputVal === guessSecretNumber) {
+                fb.className = "text-center mt-4 font-medium text-emerald-400";
+                fb.innerText = "Tabriklaymiz! Toʻgʻri topdingiz! 🎉";
+                document.getElementById('guess-action-btn').disabled = true;
+            } else if (guessAttemptsLeft <= 0) {
+                fb.className = "text-center mt-4 font-medium text-rose-500";
+                fb.innerText = `Yutqazdingiz! Son ${guessSecretNumber} edi.`;
+                document.getElementById('guess-action-btn').disabled = true;
+            } else {
+                fb.className = "text-center mt-4 font-medium text-amber-400";
+                fb.innerText = inputVal > guessSecretNumber ? "Kattaroq son kiritdingiz ↓" : "Kichikroq son kiritdingiz ↑";
+            }
+        }
+    </script>
+</body>
+</html>
